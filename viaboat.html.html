@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ViaBoat — Hi‑Fi Prototype</title>
+  <style>
+    :root{
+      --bg: #0b1220; --line: rgba(255,255,255,.08);
+      --text:#F9FAFB; --muted:#9CA3AF; --brand:#3B82F6; --brand2:#60A5FA;
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,#0b1220 0%, #0b1220 40%, #0f172a 100%);color:var(--text);
+         font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+    .wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .app{width:100%;max-width:430px;background:rgba(255,255,255,.06);border:1px solid var(--line);
+         border-radius:24px;overflow:hidden;backdrop-filter:blur(8px)}
+    .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
+         background:rgba(0,0,0,.25);border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+          display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .subtitle{font-size:11px;color:var(--muted);line-height:1.1}
+    .title{font-size:16px;font-weight:600}
+    .btn{appearance:none;border:1px solid var(--line);background:transparent;color:var(--text);
+         padding:10px 14px;border-radius:999px;cursor:pointer;transition:.2s}
+    .btn:hover{background:rgba(255,255,255,.06)}
+    .btn.primary{background:var(--brand);border-color:var(--brand);color:white}
+    .btn.secondary{background:rgba(255,255,255,.08)}
+    .btn.block{width:100%}
+    .iconbtn{padding:8px 10px;border-radius:14px}
+    .main{padding:16px 16px 96px}
+    .row{display:grid;gap:6px}
+    .label{font-size:12px;color:var(--muted)}
+    input,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+                 background:#0d1424;color:var(--text)}
+    .card{background:#0e1626;border:1px solid var(--line);border-radius:18px;padding:14px}
+    .map{height:160px;border-radius:16px;border:1px dashed rgba(255,255,255,.15);background:radial-gradient(100% 120% at 0% 0%, rgba(59,130,246,.2), transparent),
+          #0b1220;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+    .routes{display:grid;gap:10px}
+    .route{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#0c1322;border:1px solid var(--line);
+           padding:12px;border-radius:16px}
+    .muted{color:var(--muted);font-size:12px}
+    .kpi{display:flex;align-items:center;justify-content:space-between;background:#0c1322;border:1px solid var(--line);
+         border-radius:16px;padding:10px 12px}
+    .bottom{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;
+            background:linear-gradient(180deg,rgba(11,18,32,0),rgba(11,18,32,.6));padding:12px}
+    .dock{width:100%;max-width:430px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;
+          display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;backdrop-filter:blur(8px)}
+    .tab{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;cursor:pointer}
+    .tab.active{background:var(--brand);color:white}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    th, td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;font-size:14px}
+    th{background:#0c1322;color:#d1d5db}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app">
+    <div class="bar">
+      <div class="brand">
+        <div class="logo">⛴️</div>
+        <div>
+          <div class="title">ViaBoat</div>
+          <div class="subtitle">Boat Service</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="langSelect" class="btn iconbtn">
+          <option value="en">EN</option>
+          <option value="zh">中文</option>
+          <option value="th">TH</option>
+        </select>
+      </div>
+    </div>
+    <div id="root" class="main"></div>
+  </div>
+</div>
+
+<!-- React UMD -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const {useState, useMemo, useEffect} = React;
+
+const i18n = {
+  en: {
+    home_map: "Chao Phraya River Map (placeholder)",
+    find_route: "Find Route",
+    track_trip: "Track Trip",
+    language: "Language",
+    about: "About",
+    settings: "Settings",
+    from: "From",
+    to: "To",
+    search_routes: "Search Routes",
+    clear: "Clear",
+    choose_route: "Choose a Route",
+    minutes: "min",
+    time_tickets: "Time & Tickets",
+    departure_time: "Departure Time",
+    tickets: "Tickets",
+    total: "Total",
+    pay_mock: "Pay (Mock)",
+    confirm_payment: "Confirm Payment",
+    my_ticket: "My Ticket",
+    scan_pier: "Scan at Pier",
+    show_qr: "Show this QR to staff",
+    depart: "Depart",
+    qty: "Qty",
+    track: "Track Trip",
+    status: "Trip Status",
+    arriving: "Boat arriving in 5 min (mock)",
+    back_home: "Back to Home",
+    help: "Help",
+    faq: "FAQ: Where to scan ticket? — At pier gate/inspection point.",
+    contact: "Contact Staff",
+    timetable: "Timetable",
+    view_timetable: "View Timetable",
+    next_departures: "Next Departures",
+    select_route_first: "Select a route first to view its timetable."
+  },
+  zh: {
+    home_map: "湄南河地图（示意）",
+    find_route: "查找路线",
+    track_trip: "行程追踪",
+    language: "语言",
+    about: "关于",
+    settings: "设置",
+    from: "起点",
+    to: "终点",
+    search_routes: "搜索路线",
+    clear: "清空",
+    choose_route: "选择路线",
+    minutes: "分钟",
+    time_tickets: "时间与车票",
+    departure_time: "发船时间",
+    tickets: "张数",
+    total: "合计",
+    pay_mock: "模拟支付",
+    confirm_payment: "确认支付",
+    my_ticket: "我的车票",
+    scan_pier: "在码头扫描",
+    show_qr: "向工作人员出示此二维码",
+    depart: "出发",
+    qty: "数量",
+    track: "行程追踪",
+    status: "行程状态",
+    arriving: "船只将在5分钟后到达（模拟）",
+    back_home: "返回首页",
+    help: "帮助",
+    faq: "常见问题：在哪儿扫码？— 在码头入口/验票点。",
+    contact: "联系工作人员",
+    timetable: "时刻表",
+    view_timetable: "查看时刻表",
+    next_departures: "下一班次",
+    select_route_first: "请先选择路线以查看时刻表。"
+  },
+  th: {
+    home_map: "แผนที่แม่น้ำเจ้าพระยา (ตัวอย่าง)",
+    find_route: "ค้นหาเส้นทาง",
+    track_trip: "ติดตามการเดินทาง",
+    language: "ภาษา",
+    about: "เกี่ยวกับ",
+    settings: "ตั้งค่า",
+    from: "ต้นทาง",
+    to: "ปลายทาง",
+    search_routes: "หาเส้นทาง",
+    clear: "ล้างค่า",
+    choose_route: "เลือกเส้นทาง",
+    minutes: "นาที",
+    time_tickets: "เวลา & ตั๋ว",
+    departure_time: "เวลาออก",
+    tickets: "จำนวนตั๋ว",
+    total: "รวม",
+    pay_mock: "ชำระเงิน (จำลอง)",
+    confirm_payment: "ยืนยันการชำระเงิน",
+    my_ticket: "ตั๋วของฉัน",
+    scan_pier: "สแกนที่ท่าเรือ",
+    show_qr: "แสดงคิวอาร์นี้ให้เจ้าหน้าที่",
+    depart: "ออกเดินทาง",
+    qty: "จำนวน",
+    track: "ติดตามการเดินทาง",
+    status: "สถานะการเดินทาง",
+    arriving: "เรือกำลังจะมาถึงใน 5 นาที (จำลอง)",
+    back_home: "กลับหน้าแรก",
+    help: "ช่วยเหลือ",
+    faq: "คำถามที่พบบ่อย: สแกนตั๋วตรงไหน? — ที่ประตูเข้า/จุดตรวจตั๋วของท่าเรือ",
+    contact: "ติดต่อเจ้าหน้าที่",
+    timetable: "ตารางเวลา",
+    view_timetable: "ดูตารางเวลา",
+    next_departures: "รอบถัดไป",
+    select_route_first: "โปรดเลือกเส้นทางก่อนเพื่อดูตารางเวลา"
+  }
+};
+
+const routesData = [
+  { id:'r1', from:'Tha Chang (N9)', to:'Asiatique Pier', duration:25, price:80 },
+  { id:'r2', from:'Sathorn (CEN)', to:'ICONSIAM', duration:12, price:40 },
+  { id:'r3', from:'Tha Maharaj', to:'Phra Arthit (N13)', duration:8, price:30 },
+];
+
+function makeTimetable(routeId){
+  // simple generator: departures every 15 minutes from 09:00 to 13:00
+  const startH = 9, endH = 13, step = 15;
+  const times = [];
+  for(let h=startH; h<=endH; h++){
+    for(let m=0; m<60; m+=step){
+      const hh = String(h).padStart(2,'0');
+      const mm = String(m).padStart(2,'0');
+      times.push(`${hh}:${mm}`);
+    }
+  }
+  return times.map(t => ({ time: t, routeId }));
+}
+
+function Dock({tab,setTab, t}){
+  const items = [
+    {id:'home', label:'⌂'},
+    {id:'search', label:'🔎'},
+    {id:'routes', label:'🧭'},
+    {id:'timetable', label:'🗓️'},
+    {id:'help', label:'❓'},
+  ];
+  return React.createElement('div',{className:'bottom'},
+    React.createElement('div',{className:'dock'},
+      ...items.map(it=>React.createElement('div',{
+        key:it.id, className:'tab '+(tab===it.id?'active':''), onClick:()=>setTab(it.id)}, it.label
+      ))
+    )
+  );
+}
+
+function App(){
+  const [lang,setLang]=useState('en');
+  const t = i18n[lang];
+  const [tab,setTab]=useState('home');
+  const [screen,setScreen]=useState('home');
+  const [route,setRoute]=useState(null);
+  const [time,setTime]=useState('10:00');
+  const [tickets,setTickets]=useState(1);
+  const [paid,setPaid]=useState(false);
+  const ticketId = useMemo(()=> 'VB'+Math.floor(Math.random()*9999), [paid]);
+  const [timetable,setTimetable]=useState([]);
+
+  useEffect(()=>{
+    const sel = document.getElementById('langSelect');
+    sel.value = lang;
+    sel.onchange = (e)=> setLang(e.target.value);
+  },[lang]);
+
+  useEffect(()=>{
+    if(tab==='home') setScreen('home');
+    if(tab==='search') setScreen('search');
+    if(tab==='routes') setScreen('routes');
+    if(tab==='timetable') setScreen('timetable');
+    if(tab==='help') setScreen('help');
+  },[tab]);
+
+  useEffect(()=>{ if(route){ setTimetable(makeTimetable(route.id)); } },[route]);
+
+  const goto = (s)=> setScreen(s);
+
+  return React.createElement(React.Fragment,null,
+    // Screens
+    screen==='home' && React.createElement(React.Fragment,null,
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'map'}, t.home_map),
+        React.createElement('div',{className:'grid2', style:{marginTop:'12px'}},
+          React.createElement('button',{className:'btn primary',onClick:()=>setTab('search')},'🔎 ', t.find_route),
+          React.createElement('button',{className:'btn secondary',onClick:()=>goto('status')},'📍 ', t.track_trip)
+        )
+      )
+    ),
+
+    screen==='search' && React.createElement(React.Fragment,null,
+      React.createElement('div',{className:'row'},
+        React.createElement('div',{className:'label'}, t.from),
+        React.createElement('input',{placeholder:'e.g., Sathorn (CEN)'})
+      ),
+      React.createElement('div',{className:'row'},
+        React.createElement('div',{className:'label'}, t.to),
+        React.createElement('input',{placeholder:'e.g., ICONSIAM'})
+      ),
+      React.createElement('div',{className:'grid2'},
+        React.createElement('button',{className:'btn primary',onClick:()=>setTab('routes')},'🚤 ', t.search_routes),
+        React.createElement('button',{className:'btn',onClick:()=>{}}, t.clear)
+      )
+    ),
+
+    screen==='routes' && React.createElement('div',{className:'routes'},
+      ...routesData.map(r => React.createElement('div',{key:r.id,className:'route'},
+        React.createElement('div',null,
+          React.createElement('div',{style:{fontWeight:600}}, r.from,' → ',r.to),
+          React.createElement('div',{className:'muted'}, r.duration,' ', t.minutes, ' • ฿', r.price)
+        ),
+        React.createElement('div', {style:{display:'grid',gap:'8px'}},
+          React.createElement('button',{className:'btn primary',onClick:()=>{ setRoute(r); setTab('timetable'); }}, t.view_timetable),
+          React.createElement('button',{className:'btn',onClick:()=>{ setRoute(r); goto('schedule'); }}, t.time_tickets)
+        )
+      ))
+    ),
+
+    screen==='timetable' && React.createElement(React.Fragment,null,
+      React.createElement('div',{className:'row'},
+        React.createElement('div',{style:{fontWeight:600, fontSize:'16px'}}, t.timetable)
+      ),
+      !route && React.createElement('div',{className:'muted'}, t.select_route_first),
+      route && React.createElement(React.Fragment,null,
+        React.createElement('div',{className:'card', style:{marginBottom:'10px'}},
+          React.createElement('div',{style:{fontWeight:600}}, route.from,' → ',route.to),
+          React.createElement('div',{className:'muted'}, t.next_departures)
+        ),
+        React.createElement('table',null,
+          React.createElement('thead',null,
+            React.createElement('tr',null,
+              React.createElement('th',null, t.departure_time),
+              React.createElement('th',null, t.total),
+              React.createElement('th',null, '')
+            )
+          ),
+          React.createElement('tbody',null,
+            ...timetable.slice(0,12).map((row,i)=> React.createElement('tr',{key:row.time},
+              React.createElement('td',null,row.time),
+              React.createElement('td',null,'฿', route.price),
+              React.createElement('td',null,
+                React.createElement('button',{className:'btn primary', onClick:()=>{ setTime(row.time); goto('pay'); }}, t.pay_mock)
+              )
+            ))
+          )
+        )
+      )
+    ),
+
+    screen==='schedule' && route && React.createElement(React.Fragment,null,
+      React.createElement('div',{className:'row'},
+        React.createElement('div',{className:'label'}, t.departure_time),
+        React.createElement('select',{value:time,onChange:e=>setTime(e.target.value)},
+          ...['10:00','10:30','11:00','11:30','12:00'].map(s=>React.createElement('option',{key:s,value:s},s))
+        )
+      ),
+      React.createElement('div',{className:'row'},
+        React.createElement('div',{className:'label'}, t.tickets),
+        React.createElement('select',{value:String(tickets),onChange:e=>setTickets(Number(e.target.value))},
+          ...[1,2,3,4,5].map(n=>React.createElement('option',{key:n,value:String(n)},n))
+        )
+      ),
+      React.createElement('div',{className:'kpi'},
+        React.createElement('div',{className:'muted'}, t.total),
+        React.createElement('div',{style:{fontWeight:700}},'฿', route.price * tickets)
+      ),
+      React.createElement('button',{className:'btn primary block',onClick:()=>goto('pay')},'💳 ', t.pay_mock)
+    ),
+
+    screen==='pay' && route && React.createElement(React.Fragment,null,
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{style:{fontWeight:600,marginBottom:6}}, route.from,' → ',route.to),
+        React.createElement('div',{className:'muted'}, t.depart,': ',time,' • ',t.qty,': ',tickets,' • ',t.total,': ฿', route.price*tickets)
+      ),
+      React.createElement('button',{className:'btn primary block',onClick:()=>{ setPaid(true); goto('ticket'); }},'✅ ', t.confirm_payment)
+    ),
+
+    screen==='ticket' && paid && React.createElement(React.Fragment,null,
+      React.createElement('div',{className:'route'},
+        React.createElement('div',null,
+          React.createElement('div',{style:{fontWeight:600}}, t.scan_pier),
+          React.createElement('div',{className:'muted'}, t.show_qr)
+        ),
+        React.createElement('div',{className:'logo',style:{width:48,height:48,borderRadius:16}},'QR')
+      ),
+      React.createElement('div',{className:'card',style:{marginTop:10}},
+        React.createElement('div',{style:{fontWeight:600}}, route.from,' → ',route.to),
+        React.createElement('div',{className:'muted'}, t.depart,': ',time,' • ',t.qty,': ',tickets,' • ID: ', ticketId)
+      ),
+      React.createElement('button',{className:'btn secondary block',onClick:()=>goto('status')},'📍 ', t.track)
+    ),
+
+    screen==='status' && React.createElement('div',null,
+      React.createElement('div',{className:'map'}, t.arriving),
+      React.createElement('div',{style:{height:10}}),
+      React.createElement('button',{className:'btn block',onClick:()=>setTab('home')},'🏠 ', t.back_home)
+    ),
+
+    screen==='help' && React.createElement('div',{className:'routes'},
+      React.createElement('div',{className:'card'}, t.faq),
+      React.createElement('button',{className:'btn'},'☎️ ', t.contact)
+    ),
+
+    React.createElement(Dock,{tab,setTab,t})
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
